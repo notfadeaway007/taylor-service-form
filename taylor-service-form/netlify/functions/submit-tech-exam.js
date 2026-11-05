@@ -102,7 +102,7 @@ exports.handler = async (event) => {
 
   try {
     const when = new Date(at).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' });
-    const fromEmail = process.env.FROM_EMAIL || 'service@taylorupstate.com';
+       const fromEmail = process.env.TECH_EXAM_FROM || 'service@taylor-upstate.com';    
     const resend = new Resend(process.env.RESEND_API_KEY);
     const sent = await resend.emails.send({
       from: `Taylor Upstate Technician Exam <${fromEmail}>`,

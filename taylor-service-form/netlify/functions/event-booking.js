@@ -142,7 +142,7 @@ async function sendEmails(b, id, code) {
       from, to: [office.notify], reply_to: b.email,
       subject: `${b.timeline ? TIMELINES[b.timeline] + ' ' : ''}Show booking: ${/^new$/i.test(b.business) ? `${b.name} (new business)` : b.business}, ${b.office} ${b.date.slice(5).replace('-', '/')} at ${hourLabel(b.hour)}`,
       html: emailShell('New show booking', `<p style="margin:0;"><strong>${when}</strong>, ${b.office}<br><br>
-        Name: ${esc(b.name)}<br>Company: ${esc(b.business)}<br>Address: ${esc(b.address)}<br>Email: ${esc(b.email)}<br>Phone: ${esc(b.phone)}<br>
+        Name: ${esc(b.name)}<br>Company: ${esc(b.business)}<br>Address: ${esc(b.address)}, ${esc(b.city)}, NY ${esc(b.zip)}<br>Email: ${esc(b.email)}<br>Phone: ${esc(b.phone)}<br>
         Party: ${people}<br>Interested in: ${esc(b.interests)}<br>Purchase timeline: ${b.timeline ? `${TIMELINES[b.timeline]} ${b.timeline}` : 'Not given'}</p>`)
     })
   ]);
@@ -159,7 +159,9 @@ async function book(d) {
     hour:      Number(d.hour),
     name:      clean(d.name, 100),
     business:  clean(d.business, 150),
-    address:   clean(d.address, 200),
+    address:   clean(d.address, 150),
+    city:      clean(d.city, 80),
+    zip:       clean(d.zip, 10),
     email:     clean(d.email, 150).toLowerCase(),
     phone:     clean(d.phone, 30),
     guests:    Number(d.guests),
@@ -175,7 +177,9 @@ async function book(d) {
   if (!b.business) return reply(400, { error: 'Please enter your company name, or "New" if you don\'t have one yet.' });
   if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(b.email)) return reply(400, { error: 'Please check your email address.' });
   if (b.phone.replace(/\D/g, '').length < 10) return reply(400, { error: 'Please enter a 10-digit phone number.' });
-  if (b.address.length < 5) return reply(400, { error: 'Please enter your location address.' });
+  if (b.address.length < 4) return reply(400, { error: 'Please enter your street address.' });
+  if (b.city.length < 2) return reply(400, { error: 'Please enter your city.' });
+  if (!/^\d{5}(-\d{4})?$/.test(b.zip)) return reply(400, { error: 'Please enter a 5-digit ZIP code.' });
   if (!b.interests) return reply(400, { error: 'Please choose at least one interest.' });
   if (!Number.isInteger(b.guests) || b.guests < 1 || b.guests > MAX_PARTY)
     return reply(400, { error: `Please book between 1 and ${MAX_PARTY} people. For a larger group, call ${PHONE}.` });
@@ -189,7 +193,7 @@ async function book(d) {
 
   const code  = crypto.randomBytes(12).toString('hex');
   const saved = await airtable('', { method: 'POST', body: JSON.stringify({ fields: {
-    'Name': b.name, 'Business Name': b.business, 'Location Address': b.address, 'Email': b.email, 'Phone': b.phone,
+    'Name': b.name, 'Business Name': b.business, 'Location Address': b.address, 'City': b.city, 'ZIP Code': b.zip, 'Email': b.email, 'Phone': b.phone,
     'Office': b.office, 'Show Date': b.date, 'Time Slot': hourLabel(b.hour), 'Guests': b.guests,
     ...(b.timeline ? { 'Purchase Timeline': b.timeline } : {}),
     'Interested In': b.interests, 'Status': 'Booked', 'Slot Key': key, 'Cancel Code': code

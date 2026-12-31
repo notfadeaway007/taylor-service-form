@@ -22,6 +22,8 @@ const SHOWS = {
   '2027-02-09': 'Marcellus',
   '2027-02-10': 'Marcellus'
 };
+// Optional purchase timeline, with the dots used in sales lead emails
+const TIMELINES = { 'Ready to buy': '🟢', 'Actively evaluating': '🟡', 'Planning ahead': '🔵', 'Early research': '⚪' };
 const UTC_OFFSET = 5; // Eastern Standard Time (use 4 for shows held in daylight saving time)
 
 // ── HELPERS ───────────────────────────────────────────────────────────────────
@@ -136,10 +138,10 @@ async function sendEmails(b, id, code) {
     }),
     send(resend, {
       from, to: [office.notify], reply_to: b.email,
-      subject: `Show booking: ${b.business || b.name}, ${b.office} ${b.date.slice(5).replace('-', '/')} at ${hourLabel(b.hour)}`,
+      subject: `${b.timeline ? TIMELINES[b.timeline] + ' ' : ''}Show booking: ${/^new$/i.test(b.business) ? `${b.name} (new business)` : b.business}, ${b.office} ${b.date.slice(5).replace('-', '/')} at ${hourLabel(b.hour)}`,
       html: emailShell('New show booking', `<p style="margin:0;"><strong>${when}</strong>, ${b.office}<br><br>
-        Name: ${esc(b.name)}<br>Business: ${esc(b.business) || 'Not given'}<br>Email: ${esc(b.email)}<br>Phone: ${esc(b.phone)}<br>
-        Party: ${people}<br>Taste Trail stops: ${esc(b.interests) || 'Not given'}</p>`)
+        Name: ${esc(b.name)}<br>Company: ${esc(b.business)}<br>Address: ${esc(b.address)}<br>Email: ${esc(b.email)}<br>Phone: ${esc(b.phone)}<br>
+        Party: ${people}<br>Interested in: ${esc(b.interests)}<br>Purchase timeline: ${b.timeline ? `${TIMELINES[b.timeline]} ${b.timeline}` : 'Not given'}</p>`)
     })
   ]);
   return customer;
@@ -155,18 +157,24 @@ async function book(d) {
     hour:      Number(d.hour),
     name:      clean(d.name, 100),
     business:  clean(d.business, 150),
+    address:   clean(d.address, 200),
     email:     clean(d.email, 150).toLowerCase(),
     phone:     clean(d.phone, 30),
     guests:    Number(d.guests),
     interests: (Array.isArray(d.interests) ? d.interests : []).slice(0, 10).map(x => clean(x, 60)).filter(Boolean).join(', ')
   };
+  const timeline = clean(d.timeline, 40);
+  b.timeline = Object.prototype.hasOwnProperty.call(TIMELINES, timeline) ? timeline : '';
   b.office = Object.prototype.hasOwnProperty.call(SHOWS, b.date) ? SHOWS[b.date] : '';
 
   if (!b.office || !HOURS.includes(b.hour)) return reply(400, { error: 'Please pick a date and time.' });
   if (startUTC(b.date, b.hour) <= Date.now()) return reply(409, { error: 'That time has passed. Please pick another.' });
   if (!b.name) return reply(400, { error: 'Please enter your name.' });
+  if (!b.business) return reply(400, { error: 'Please enter your company name, or "New" if you don\'t have one yet.' });
   if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(b.email)) return reply(400, { error: 'Please check your email address.' });
   if (b.phone.replace(/\D/g, '').length < 10) return reply(400, { error: 'Please enter a 10-digit phone number.' });
+  if (b.address.length < 5) return reply(400, { error: 'Please enter your location address.' });
+  if (!b.interests) return reply(400, { error: 'Please choose at least one interest.' });
   if (!Number.isInteger(b.guests) || b.guests < 1 || b.guests > MAX_PARTY)
     return reply(400, { error: `Please book between 1 and ${MAX_PARTY} people. For a larger group, call ${PHONE}.` });
 
@@ -179,8 +187,9 @@ async function book(d) {
 
   const code  = crypto.randomBytes(12).toString('hex');
   const saved = await airtable('', { method: 'POST', body: JSON.stringify({ fields: {
-    'Name': b.name, 'Business Name': b.business, 'Email': b.email, 'Phone': b.phone,
+    'Name': b.name, 'Business Name': b.business, 'Location Address': b.address, 'Email': b.email, 'Phone': b.phone,
     'Office': b.office, 'Show Date': b.date, 'Time Slot': hourLabel(b.hour), 'Guests': b.guests,
+    ...(b.timeline ? { 'Purchase Timeline': b.timeline } : {}),
     'Interested In': b.interests, 'Status': 'Booked', 'Slot Key': key, 'Cancel Code': code
   } }) });
 

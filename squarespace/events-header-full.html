@@ -75,9 +75,8 @@
 #tu-shows .tu-wide{grid-column:1/-1}
 #tu-shows .tu-trail{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
 #tu-shows .tu-stop{display:flex;flex-direction:column;align-items:flex-start;padding:0 0 12px;background:#fff;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;color:var(--navy);text-align:left;font-size:15px;line-height:1.4}
-#tu-shows .tu-stop i{display:flex;align-items:center;justify-content:center;width:100%;height:150px;overflow:hidden}
+#tu-shows .tu-stop i{display:flex;align-items:center;justify-content:center;width:100%;height:165px;overflow:hidden;background:var(--navy)}
 #tu-shows .tu-stop img{display:block;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;object-fit:cover;object-position:50% 45%}
-#tu-shows .tu-stop img.tu-cut{object-fit:contain;padding:10px}
 #tu-shows .tu-stop b{margin:12px 14px 3px;font-family:'Barlow Condensed',Barlow,Arial,sans-serif;font-size:21px;font-weight:700;line-height:1.15}
 #tu-shows .tu-stop span{margin:0 14px 10px;color:var(--mute)}
 #tu-shows .tu-stop u{margin:auto 14px 0;font-weight:600;color:var(--deep);text-decoration:none}
@@ -127,17 +126,17 @@
     {name:'Marcellus',near:'Near Syracuse, for Central and Western NY',addr:'4291 Slate Hill Road, Marcellus, NY 13108',days:['2027-02-09','2027-02-10']}
   ];
   var HOURS=[9,10,11,12,13,14],MAX=6;
-  // The Taste Trail: [name, line, tile color, photo from the Squarespace library, 'tu-cut' for cut-out images]
+  // The Taste Trail: [name, line, photo from the Squarespace library]
   var IMG='https://images.squarespace-cdn.com/content/v1/58aba5366a496335867b2e11/';
   var STOPS=[
-    ['Icetro Soft Serve','Pull a cone and compare commercial soft serve machines.','#D9F0FA','1778101144965-HJ1HIPESGS299QMC0VJO/Icetro+by+Taylor.png','tu-cut'],
-    ['Slush','Bright, icy drinks poured straight from slush machines.','#FFE1E6','1778781166711-YAUM8P6AIT8ZIOGSH6GU/Commercial+Slush.png','tu-cut'],
-    ['Grill Demos','See both sides cook at once on a two-sided commercial grill.','#FFE9CC','1778065925095-SXXTTER9B6LY8DRXOSG1/Grills.png','tu-cut'],
-    ['Emery Thompson Ice Cream','Watch a batch freezer turn liquid mix into fresh ice cream.','#F6E7D3','1778107704595-CUYEW85E9EP2OCTWFOOM/Emery+Thompson.jpg',''],
-    ['Soft Serve Margaritas','The classic margarita, swirled from a soft serve machine.','#E3F4D3','0012dc1d-cca5-44c1-a26c-d6c472649922/Soft+Serve+Margs.jpg',''],
-    ['Frozen Cocktails','Taste what a frozen cocktail machine can pour.','#FFE3D1','1778705488917-U6SN6SXRN1NC03TM74EV/Blackberry+Merlot+Slushie.jpg',''],
-    ['Flavor Burst','Stripe one soft serve cone with a whole lineup of flavors.','#EADFF7','1779966605240-BWV2RKWFOEQ4R80N7QQD/Fat+Boys+Flavor+Burst+Cones.jpg',''],
-    ['Used Equipment','See certified pre-owned soft serve and frozen drink machines.','#DFE6EC','1778066595201-TZWBY9QUKS3X23VHP0X1/Certified+Pre-Owned.jpg','']
+    ['Icetro Soft Serve','Pull a cone and compare commercial soft serve machines.','1780253723199-WT24Z9N2HIIVXZFICH2E/Sawyers+orange+and+vanilla.png'],
+    ['Slush','Bright, icy drinks poured straight from slush machines.','1778711498947-8DAGQDFMUPOJ1X8UNJ2B/Arena+Frozen+Drinks.jpg'],
+    ['Grill Demos','See both sides cook at once on a two-sided commercial grill.','1778068945166-YZO45C243329XMHDS299/Restaurants+and+QSR%27s+.jpg'],
+    ['Emery Thompson Ice Cream','Watch a batch freezer turn liquid mix into fresh ice cream.','1778107704595-CUYEW85E9EP2OCTWFOOM/Emery+Thompson.jpg'],
+    ['Soft Serve Margaritas','The classic margarita, swirled from a soft serve machine.','0012dc1d-cca5-44c1-a26c-d6c472649922/Soft+Serve+Margs.jpg'],
+    ['Frozen Cocktails','Taste what a frozen cocktail machine can pour.','1778705488917-U6SN6SXRN1NC03TM74EV/Blackberry+Merlot+Slushie.jpg'],
+    ['Flavor Burst','Stripe one soft serve cone with a whole lineup of flavors.','1779966605240-BWV2RKWFOEQ4R80N7QQD/Fat+Boys+Flavor+Burst+Cones.jpg'],
+    ['Used Equipment','See certified pre-owned soft serve and frozen drink machines.','1778066595201-TZWBY9QUKS3X23VHP0X1/Certified+Pre-Owned.jpg']
   ],picked=[];
   var started=false,root,spots=null,day=null,hour=null;
 
@@ -179,7 +178,7 @@
     if(!open){root.innerHTML='<h2>Our 2027 shows have wrapped up</h2><p class="tu-intro">Thank you to everyone who came. To see equipment at either showroom, call '+PHONE+'.</p>';return}
     root.innerHTML='<h2>2027 Ice Cream &amp; Restaurant Equipment Show</h2>'+
       '<p class="tu-intro">Taste your way through it. This year\u2019s Taylor Upstate show is a Taste Trail with eight stops, from the first cone to the last cocktail. Tap the ones you want and we\u2019ll plan your hour around them. Admission is free.</p>'+
-      '<div class="tu-trail">'+STOPS.map(function(s,i){return '<button type="button" class="tu-stop" data-i="'+i+'" aria-pressed="'+(picked.indexOf(i)>-1)+'"><i style="background:'+s[2]+'"><img class="'+s[4]+'" src="'+IMG+s[3]+'?format=500w" alt=""></i><b>'+s[0].replace('&','&amp;')+'</b><span>'+s[1]+'</span><u></u></button>'}).join('')+'</div>'+
+      '<div class="tu-trail">'+STOPS.map(function(s,i){return '<button type="button" class="tu-stop" data-i="'+i+'" aria-pressed="'+(picked.indexOf(i)>-1)+'"><i><img src="'+IMG+s[2]+'?format=500w" alt=""></i><b>'+s[0].replace('&','&amp;')+'</b><span>'+s[1]+'</span><u></u></button>'}).join('')+'</div>'+
       '<div class="tu-step"><h2>Pick your day</h2><p class="tu-note">9:00 AM to 3:00 PM at both offices</p></div>'+
       '<div class="tu-offices">'+OFFICES.map(function(o){return '<div><h3>'+o.name+'</h3><p class="tu-note">'+o.near+'</p><p class="tu-addr"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Taylor Upstate '+o.addr)+'">'+o.addr+'</a></p><div class="tu-days">'+o.days.map(function(d){return '<button type="button" class="tu-day" aria-pressed="false" data-day="'+d+'"'+(over(d,14)?' disabled':'')+'>'+fmt(d,{weekday:'long'})+'<b>'+fmt(d,{month:'long',day:'numeric'})+'</b></button>'}).join('')+'</div></div>'}).join('')+'</div>'+
       '<div class="tu-step" id="tu-times" hidden><h3></h3><p class="tu-note" id="tu-msg" role="status"></p><div class="tu-hours"></div></div>'+

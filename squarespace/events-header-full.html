@@ -75,8 +75,9 @@
 #tu-shows .tu-wide{grid-column:1/-1}
 #tu-shows .tu-trail{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
 #tu-shows .tu-stop{display:flex;flex-direction:column;align-items:flex-start;padding:0 0 12px;background:#fff;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;color:var(--navy);text-align:left;font-size:15px;line-height:1.4}
-#tu-shows .tu-stop i{display:flex;align-items:center;justify-content:center;width:100%;height:92px}
-#tu-shows .tu-stop svg{width:64px;height:64px}
+#tu-shows .tu-stop i{display:flex;align-items:center;justify-content:center;width:100%;height:150px;overflow:hidden}
+#tu-shows .tu-stop img{display:block;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;object-fit:cover;object-position:50% 45%}
+#tu-shows .tu-stop img.tu-cut{object-fit:contain;padding:10px}
 #tu-shows .tu-stop b{margin:12px 14px 3px;font-family:'Barlow Condensed',Barlow,Arial,sans-serif;font-size:21px;font-weight:700;line-height:1.15}
 #tu-shows .tu-stop span{margin:0 14px 10px;color:var(--mute)}
 #tu-shows .tu-stop u{margin:auto 14px 0;font-weight:600;color:var(--deep);text-decoration:none}
@@ -106,7 +107,7 @@
 #tu-shows .tu-offices{grid-template-columns:1fr;gap:26px}
 #tu-shows .tu-hours,#tu-shows .tu-trail{grid-template-columns:1fr 1fr}
 #tu-shows .tu-trail{gap:10px}
-#tu-shows .tu-stop i{height:78px}
+#tu-shows .tu-stop i{height:118px}
 #tu-shows .tu-stop b{margin:10px 11px 3px;font-size:19px}
 #tu-shows .tu-stop span{margin:0 11px 9px;font-size:14px}
 #tu-shows .tu-stop u{margin:auto 11px 0;font-size:14px}
@@ -126,17 +127,17 @@
     {name:'Marcellus',near:'Near Syracuse, for Central and Western NY',addr:'4291 Slate Hill Road, Marcellus, NY 13108',days:['2027-02-09','2027-02-10']}
   ];
   var HOURS=[9,10,11,12,13,14],MAX=6;
-  // The Taste Trail: [name, line, tile color, drawing]
-  var CONE='<path d="M15 25h18l-9 18z" fill="#E0A458"/>';
+  // The Taste Trail: [name, line, tile color, photo from the Squarespace library, 'tu-cut' for cut-out images]
+  var IMG='https://images.squarespace-cdn.com/content/v1/58aba5366a496335867b2e11/';
   var STOPS=[
-    ['Icetro Soft Serve','Pull a cone and compare commercial soft serve machines.','#D9F0FA',CONE+'<path d="M14 25c-3-5 2-8 4-8-1-5 4-6 5-11 5 3 7 7 6 11 4 0 8 4 5 8z" fill="#fff" stroke="#0B1829" stroke-width="1.6"/>'],
-    ['Slush','Bright, icy drinks poured straight from slush machines.','#FFE1E6','<path d="M14 17h20l-3 26H17z" fill="#E8475F"/><path d="M12 17a12 9 0 0 1 24 0z" fill="#fff" stroke="#0B1829" stroke-width="1.6"/><path d="M25 17 30 4" stroke="#0B1829" stroke-width="2.4"/>'],
-    ['Grill Demos','See both sides cook at once on a two-sided commercial grill.','#FFE9CC','<path d="M8 29h32v6H8zM8 9h32v6H8z" fill="#0B1829"/><path d="M13 19h22a3 3 0 0 1 0 6H13a3 3 0 0 1 0-6z" fill="#A9502B"/><path d="M12 35v7M36 35v7" stroke="#0B1829" stroke-width="3"/>'],
-    ['Emery Thompson Ice Cream','Watch a batch freezer turn liquid mix into fresh ice cream.','#F6E7D3','<path d="M11 20h26l-3 23H14z" fill="#fff" stroke="#0B1829" stroke-width="1.6"/><path d="M12.5 29h23l-.8 7H13.4z" fill="#0193cf"/><circle cx="18" cy="15" r="7" fill="#7A4A2E"/><circle cx="30" cy="15" r="7" fill="#F29CB0"/>'],
-    ['Soft Serve Margaritas','The classic margarita, swirled from a soft serve machine.','#E3F4D3','<path d="M9 17h30c0 8-7 9-10 13-2 2-3 2-3 9h-4c0-7-1-7-3-9-3-4-10-5-10-13z" fill="#8CC63F"/><path d="M15 17c-1-5 4-6 6-7 0-3 2-4 4-6 2 3 3 4 2 6 4 1 7 3 6 7z" fill="#fff" stroke="#0B1829" stroke-width="1.6"/><path d="M15 42h18" stroke="#0B1829" stroke-width="2.6"/>'],
-    ['Frozen Cocktails','Taste what a frozen cocktail machine can pour.','#FFE3D1','<path d="M15 13h18c3 9-1 11-3 15 1 5 3 7 1 13H17c-2-6 0-8 1-13-2-4-6-6-3-15z" fill="#F47B3A"/><circle cx="34" cy="12" r="6" fill="#FFD23F" stroke="#0B1829" stroke-width="1.6"/><path d="M22 13 18 3" stroke="#0B1829" stroke-width="2.4"/>'],
-    ['Flavor Burst','Stripe one soft serve cone with a whole lineup of flavors.','#EADFF7',CONE+'<path d="M14 25c-3-5 2-8 4-8-1-5 4-6 5-11 5 3 7 7 6 11 4 0 8 4 5 8z" fill="#fff" stroke="#0B1829" stroke-width="1.6"/><path d="M18 24c0-7 5-9 5-15M23 24c1-6 3-8 3-14M28 24c1-3 1-4 0-7" fill="none" stroke-width="2.4" stroke="#E8475F"/><path d="M20.500 24c0-6 4-9 4-15M25.500 24c1-4 1.500-6 1-9" fill="none" stroke-width="1.800" stroke="#0193cf"/>'],
-    ['Service & Used Equipment','Ask about Middleby Advantage service and used machines.','#DFE6EC','<path d="M31 6a10 10 0 0 0-11 13L7 32a5 5 0 0 0 8 8l13-13A10 10 0 0 0 41 16l-6 5-7-2-2-7z" fill="#0B1829"/>']
+    ['Icetro Soft Serve','Pull a cone and compare commercial soft serve machines.','#D9F0FA','1778101144965-HJ1HIPESGS299QMC0VJO/Icetro+by+Taylor.png','tu-cut'],
+    ['Slush','Bright, icy drinks poured straight from slush machines.','#FFE1E6','1778781166711-YAUM8P6AIT8ZIOGSH6GU/Commercial+Slush.png','tu-cut'],
+    ['Grill Demos','See both sides cook at once on a two-sided commercial grill.','#FFE9CC','1778065925095-SXXTTER9B6LY8DRXOSG1/Grills.png','tu-cut'],
+    ['Emery Thompson Ice Cream','Watch a batch freezer turn liquid mix into fresh ice cream.','#F6E7D3','1778107704595-CUYEW85E9EP2OCTWFOOM/Emery+Thompson.jpg',''],
+    ['Soft Serve Margaritas','The classic margarita, swirled from a soft serve machine.','#E3F4D3','0012dc1d-cca5-44c1-a26c-d6c472649922/Soft+Serve+Margs.jpg',''],
+    ['Frozen Cocktails','Taste what a frozen cocktail machine can pour.','#FFE3D1','1778705488917-U6SN6SXRN1NC03TM74EV/Blackberry+Merlot+Slushie.jpg',''],
+    ['Flavor Burst','Stripe one soft serve cone with a whole lineup of flavors.','#EADFF7','1779966605240-BWV2RKWFOEQ4R80N7QQD/Fat+Boys+Flavor+Burst+Cones.jpg',''],
+    ['Used Equipment','See certified pre-owned soft serve and frozen drink machines.','#DFE6EC','1778066595201-TZWBY9QUKS3X23VHP0X1/Certified+Pre-Owned.jpg','']
   ],picked=[];
   var started=false,root,spots=null,day=null,hour=null;
 
@@ -178,7 +179,7 @@
     if(!open){root.innerHTML='<h2>Our 2027 shows have wrapped up</h2><p class="tu-intro">Thank you to everyone who came. To see equipment at either showroom, call '+PHONE+'.</p>';return}
     root.innerHTML='<h2>2027 Ice Cream &amp; Restaurant Equipment Show</h2>'+
       '<p class="tu-intro">Taste your way through it. This year\u2019s Taylor Upstate show is a Taste Trail with eight stops, from the first cone to the last cocktail. Tap the ones you want and we\u2019ll plan your hour around them. Admission is free.</p>'+
-      '<div class="tu-trail">'+STOPS.map(function(s,i){return '<button type="button" class="tu-stop" data-i="'+i+'" aria-pressed="'+(picked.indexOf(i)>-1)+'"><i style="background:'+s[2]+'"><svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">'+s[3]+'</svg></i><b>'+s[0].replace('&','&amp;')+'</b><span>'+s[1]+'</span><u></u></button>'}).join('')+'</div>'+
+      '<div class="tu-trail">'+STOPS.map(function(s,i){return '<button type="button" class="tu-stop" data-i="'+i+'" aria-pressed="'+(picked.indexOf(i)>-1)+'"><i style="background:'+s[2]+'"><img class="'+s[4]+'" src="'+IMG+s[3]+'?format=500w" alt=""></i><b>'+s[0].replace('&','&amp;')+'</b><span>'+s[1]+'</span><u></u></button>'}).join('')+'</div>'+
       '<div class="tu-step"><h2>Pick your day</h2><p class="tu-note">9:00 AM to 3:00 PM at both offices</p></div>'+
       '<div class="tu-offices">'+OFFICES.map(function(o){return '<div><h3>'+o.name+'</h3><p class="tu-note">'+o.near+'</p><p class="tu-addr"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Taylor Upstate '+o.addr)+'">'+o.addr+'</a></p><div class="tu-days">'+o.days.map(function(d){return '<button type="button" class="tu-day" aria-pressed="false" data-day="'+d+'"'+(over(d,14)?' disabled':'')+'>'+fmt(d,{weekday:'long'})+'<b>'+fmt(d,{month:'long',day:'numeric'})+'</b></button>'}).join('')+'</div></div>'}).join('')+'</div>'+
       '<div class="tu-step" id="tu-times" hidden><h3></h3><p class="tu-note" id="tu-msg" role="status"></p><div class="tu-hours"></div></div>'+

@@ -145,7 +145,8 @@ async function sendEmails(b, id, code) {
       subject: `${b.timeline ? TIMELINES[b.timeline] + ' ' : ''}Show booking: ${/^new$/i.test(b.business) ? `${b.name} (new business)` : b.business}, ${b.office} ${b.date.slice(5).replace('-', '/')} at ${hourLabel(b.hour)}`,
       html: emailShell('New show booking', `<p style="margin:0;"><strong>${when}</strong>, ${b.office}<br><br>
         Name: ${esc(b.name)}<br>Company: ${esc(b.business)}<br>Address: ${esc(b.address)}, ${esc(b.city)}, NY ${esc(b.zip)}<br>Email: ${esc(b.email)}<br>Phone: ${esc(b.phone)}<br>
-        Party: ${people}<br>Interested in: ${esc(b.interests)}<br>Purchase timeline: ${b.timeline ? `${TIMELINES[b.timeline]} ${b.timeline}` : 'Not given'}</p>`)
+        Party: ${people}<br>Interested in: ${esc(b.interests)}<br>Purchase timeline: ${b.timeline ? `${TIMELINES[b.timeline]} ${b.timeline}` : 'Not given'}</p>
+        <p style="margin:20px 0 0;font-size:13px;color:#56636F;"><a href="${cancel}" style="color:#0077A8;">Cancel this booking</a> to open the spots again. The customer won't be emailed, so please let them know.</p>`)
     })
   ]);
   return customer;

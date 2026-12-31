@@ -203,7 +203,9 @@
       '<label>Company name <em>(enter \u201cNew\u201d if you don\u2019t have one yet)</em><input type="text" name="business" autocomplete="organization" maxlength="150"></label>'+
       '<label>Email<input type="email" name="email" autocomplete="email" maxlength="150"></label>'+
       '<label>Phone<input type="tel" name="phone" autocomplete="tel" maxlength="30"></label>'+
-      '<label class="tu-wide">Location address <em>(street, city, state and ZIP)</em><input type="text" name="address" autocomplete="street-address" maxlength="200"></label>'+
+      '<label class="tu-wide">Location street address<input type="text" name="address" autocomplete="address-line1" maxlength="150"></label>'+
+      '<label>City<input type="text" name="city" autocomplete="address-level2" maxlength="80"></label>'+
+      '<label>ZIP code<input type="text" name="zip" autocomplete="postal-code" inputmode="numeric" maxlength="10"></label>'+
       '<label>How many people?<select name="guests"></select></label>'+
       '<div class="tu-wide" role="group" aria-labelledby="tu-want"><p id="tu-want" class="tu-want">What are you interested in? <em>(choose at least one)</em></p><div class="tu-chips">'+STOPS.map(function(s,i){return '<button type="button" class="tu-chip" data-i="'+i+'" aria-pressed="false">'+s[0]+'</button>'}).join('')+'</div></div>'+
       '<div class="tu-wide" role="group" aria-labelledby="tu-when"><p id="tu-when" class="tu-want">Purchase timeline <em>(optional)</em></p><div class="tu-times">'+TIMES.map(function(t){return '<button type="button" class="tu-time" data-t="'+t[0]+'" aria-pressed="false"><i aria-hidden="true">'+t[1]+'</i>'+t[2]+'</button>'}).join('')+'</div></div>'+
@@ -257,9 +259,11 @@
     if(!v('business'))return bad('business','Please enter your company name, or \u201cNew\u201d if you don\u2019t have one yet.');
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')))return bad('email','Please check your email address.');
     if(v('phone').replace(/\D/g,'').length<10)return bad('phone','Please enter a 10-digit phone number.');
-    if(v('address').length<5)return bad('address','Please enter your location address.');
+    if(v('address').length<4)return bad('address','Please enter your street address.');
+    if(v('city').length<2)return bad('city','Please enter your city.');
+    if(!/^\d{5}(-\d{4})?$/.test(v('zip')))return bad('zip','Please enter a 5-digit ZIP code.');
     if(!picked.length){err.textContent='Please choose at least one interest.';$('.tu-chip').focus();return}
-    var d={date:day,hour:hour,name:v('name'),business:v('business'),address:v('address'),email:v('email'),phone:v('phone'),guests:+v('guests'),hp_website:v('hp_website'),
+    var d={date:day,hour:hour,name:v('name'),business:v('business'),address:v('address'),city:v('city'),zip:v('zip'),email:v('email'),phone:v('phone'),guests:+v('guests'),hp_website:v('hp_website'),
       interests:names(),timeline:timing};
     btn.disabled=true;btn.textContent='Booking\u2026';
     call(d).then(function(j){

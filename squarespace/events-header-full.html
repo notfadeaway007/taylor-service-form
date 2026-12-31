@@ -88,7 +88,12 @@
 #tu-shows .tu-step .tu-note{margin-top:6px!important}
 #tu-shows .tu-faq h3{margin-top:22px!important;font-size:22px!important}
 #tu-shows .tu-faq p{margin-top:4px!important;max-width:62ch}
-#tu-shows .tu-picks{color:var(--mute)!important}
+#tu-shows .tu-want{font-size:15px!important;font-weight:600!important}
+#tu-shows .tu-want em{font-style:normal;font-weight:400;color:var(--mute)}
+#tu-shows .tu-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:9px}
+#tu-shows .tu-chip{min-height:44px;padding:8px 15px;background:#fff;border:1.5px solid #9AA8B4;border-radius:22px;color:var(--navy);font-size:16px;font-weight:500}
+#tu-shows .tu-chip:hover{border-color:var(--deep)}
+#tu-shows .tu-chip[aria-pressed=true]:before{content:'\2713\00a0'}
 #tu-shows .tu-go{height:52px;padding:0 30px;border:0;border-radius:6px;background:var(--deep);color:#fff;font-size:18px;font-weight:600}
 #tu-shows .tu-go:hover{background:var(--navy)}
 #tu-shows .tu-go:disabled{opacity:.6;cursor:wait}
@@ -184,11 +189,12 @@
       '<div class="tu-step" id="tu-times" hidden><h3></h3><p class="tu-note" id="tu-msg" role="status"></p><div class="tu-hours"></div></div>'+
       '<div class="tu-step" id="tu-form" hidden><h3></h3><form novalidate>'+
       '<label>Name<input type="text" name="name" autocomplete="name" maxlength="100"></label>'+
-      '<label>Business <em>(optional)</em><input type="text" name="business" autocomplete="organization" maxlength="150"></label>'+
+      '<label>Company name <em>(enter \u201cNew\u201d if you don\u2019t have one yet)</em><input type="text" name="business" autocomplete="organization" maxlength="150"></label>'+
       '<label>Email<input type="email" name="email" autocomplete="email" maxlength="150"></label>'+
       '<label>Phone<input type="tel" name="phone" autocomplete="tel" maxlength="30"></label>'+
+      '<label class="tu-wide">Location address <em>(street, city, state and ZIP)</em><input type="text" name="address" autocomplete="street-address" maxlength="200"></label>'+
       '<label>How many people?<select name="guests"></select></label>'+
-      '<p class="tu-wide tu-picks"></p>'+
+      '<div class="tu-wide" role="group" aria-labelledby="tu-want"><p id="tu-want" class="tu-want">What are you interested in? <em>(choose at least one)</em></p><div class="tu-chips">'+STOPS.map(function(s,i){return '<button type="button" class="tu-chip" data-i="'+i+'" aria-pressed="false">'+s[0]+'</button>'}).join('')+'</div></div>'+
       '<div class="tu-hp" aria-hidden="true"><label>Website<input type="text" name="hp_website" tabindex="-1" autocomplete="off"></label></div>'+
       '<p class="tu-err tu-wide" role="alert"></p>'+
       '<div class="tu-wide"><button class="tu-go" type="submit">Book my visit</button></div></form></div>'+
@@ -198,12 +204,12 @@
       '<h3>What does it cost?</h3><p>Admission is free. Booking an hour means you get one-on-one time with our staff.</p>'+
       '<h3>Can\u2019t make it?</h3><p>Browse our <a href="/equipment">commercial equipment</a> and <a href="/certified-preowned">certified pre-owned machines</a>, or <a href="/sales">contact our sales team</a>.</p></div>';
     root.querySelectorAll('.tu-day').forEach(function(b){b.onclick=function(){day=b.dataset.day;hour=null;draw();show('#tu-times')}});
-    root.querySelectorAll('.tu-stop').forEach(function(b){b.onclick=function(){var i=+b.dataset.i,at=picked.indexOf(i);if(at>-1)picked.splice(at,1);else picked.push(i);b.setAttribute('aria-pressed',at<0);picks()}});picks();
+    root.querySelectorAll('.tu-stop,.tu-chip').forEach(function(b){b.onclick=function(){var i=+b.dataset.i,at=picked.indexOf(i);if(at>-1)picked.splice(at,1);else picked.push(i);picks()}});picks();
     $('form').onsubmit=submit;
     load();
   }
   function names(){return picked.slice().sort(function(a,b){return a-b}).map(function(i){return STOPS[i][0]})}
-  function picks(){$('.tu-picks').textContent=picked.length?'Your stops: '+names().join(', '):'No stops picked yet. That\u2019s fine, we\u2019ll show you around.'}
+  function picks(){root.querySelectorAll('.tu-stop,.tu-chip').forEach(function(b){b.setAttribute('aria-pressed',picked.indexOf(+b.dataset.i)>-1)})}
   function show(s){var e=$(s),r=e.getBoundingClientRect();if(r.top>innerHeight*.6||r.top<0)e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})}
 
   function load(){
@@ -235,9 +241,12 @@
     function bad(n,t){err.textContent=t;f.elements[n].focus()}
     err.textContent='';
     if(!v('name'))return bad('name','Please enter your name.');
+    if(!v('business'))return bad('business','Please enter your company name, or \u201cNew\u201d if you don\u2019t have one yet.');
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')))return bad('email','Please check your email address.');
     if(v('phone').replace(/\D/g,'').length<10)return bad('phone','Please enter a 10-digit phone number.');
-    var d={date:day,hour:hour,name:v('name'),business:v('business'),email:v('email'),phone:v('phone'),guests:+v('guests'),hp_website:v('hp_website'),
+    if(v('address').length<5)return bad('address','Please enter your location address.');
+    if(!picked.length){err.textContent='Please choose at least one interest.';$('.tu-chip').focus();return}
+    var d={date:day,hour:hour,name:v('name'),business:v('business'),address:v('address'),email:v('email'),phone:v('phone'),guests:+v('guests'),hp_website:v('hp_website'),
       interests:names()};
     btn.disabled=true;btn.textContent='Booking\u2026';
     call(d).then(function(j){

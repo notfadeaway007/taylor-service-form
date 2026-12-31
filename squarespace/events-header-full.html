@@ -90,6 +90,10 @@
 #tu-shows .tu-faq p{margin-top:4px!important;max-width:62ch}
 #tu-shows .tu-want{font-size:15px!important;font-weight:600!important}
 #tu-shows .tu-want em{font-style:normal;font-weight:400;color:var(--mute)}
+#tu-shows .tu-times{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+#tu-shows .tu-time{display:flex;align-items:center;gap:11px;min-height:50px;padding:9px 14px;background:#fff;border:1.5px solid #9AA8B4;border-radius:6px;color:var(--navy);font-size:16px;font-weight:500;line-height:1.35;text-align:left}
+#tu-shows .tu-time i{flex:none;font-style:normal}
+#tu-shows .tu-time:hover{border-color:var(--deep)}
 #tu-shows .tu-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:9px}
 #tu-shows .tu-chip{min-height:44px;padding:8px 15px;background:#fff;border:1.5px solid #9AA8B4;border-radius:22px;color:var(--navy);font-size:16px;font-weight:500}
 #tu-shows .tu-chip:hover{border-color:var(--deep)}
@@ -115,7 +119,7 @@
 #tu-shows .tu-stop b{margin:10px 11px 3px;font-size:19px}
 #tu-shows .tu-stop span{margin:0 11px 9px;font-size:14px}
 #tu-shows .tu-stop u{margin:auto 11px 0;font-size:14px}
-#tu-shows form{grid-template-columns:1fr}
+#tu-shows form,#tu-shows .tu-times{grid-template-columns:1fr}
 #tu-shows .tu-go{width:100%}
 }
 </style>
@@ -143,6 +147,13 @@
     ['Flavor Burst','Stripe one soft serve cone with a whole lineup of flavors.','1779966605240-BWV2RKWFOEQ4R80N7QQD/Fat+Boys+Flavor+Burst+Cones.jpg'],
     ['Used Equipment','See certified pre-owned soft serve and frozen drink machines.','1778066595201-TZWBY9QUKS3X23VHP0X1/Certified+Pre-Owned.jpg']
   ],picked=[];
+  // Purchase timeline (optional): [saved in Airtable as, dot, button text]
+  var TIMES=[
+    ['Ready to buy','\uD83D\uDFE2','Ready to buy \u2014 looking to move quickly'],
+    ['Actively evaluating','\uD83D\uDFE1','Actively evaluating \u2014 decision within 1\u20133 months'],
+    ['Planning ahead','\uD83D\uDD35','Planning ahead \u2014 3\u20136 months out'],
+    ['Early research','\u26AA','Early research \u2014 no firm timeline yet']
+  ],timing='';
   var started=false,root,spots=null,day=null,hour=null;
 
   function $(s){return root.querySelector(s)}
@@ -195,6 +206,7 @@
       '<label class="tu-wide">Location address <em>(street, city, state and ZIP)</em><input type="text" name="address" autocomplete="street-address" maxlength="200"></label>'+
       '<label>How many people?<select name="guests"></select></label>'+
       '<div class="tu-wide" role="group" aria-labelledby="tu-want"><p id="tu-want" class="tu-want">What are you interested in? <em>(choose at least one)</em></p><div class="tu-chips">'+STOPS.map(function(s,i){return '<button type="button" class="tu-chip" data-i="'+i+'" aria-pressed="false">'+s[0]+'</button>'}).join('')+'</div></div>'+
+      '<div class="tu-wide" role="group" aria-labelledby="tu-when"><p id="tu-when" class="tu-want">Purchase timeline <em>(optional)</em></p><div class="tu-times">'+TIMES.map(function(t){return '<button type="button" class="tu-time" data-t="'+t[0]+'" aria-pressed="false"><i aria-hidden="true">'+t[1]+'</i>'+t[2]+'</button>'}).join('')+'</div></div>'+
       '<div class="tu-hp" aria-hidden="true"><label>Website<input type="text" name="hp_website" tabindex="-1" autocomplete="off"></label></div>'+
       '<p class="tu-err tu-wide" role="alert"></p>'+
       '<div class="tu-wide"><button class="tu-go" type="submit">Book my visit</button></div></form></div>'+
@@ -205,6 +217,7 @@
       '<h3>Can\u2019t make it?</h3><p>Browse our <a href="/equipment">commercial equipment</a> and <a href="/certified-preowned">certified pre-owned machines</a>, or <a href="/sales">contact our sales team</a>.</p></div>';
     root.querySelectorAll('.tu-day').forEach(function(b){b.onclick=function(){day=b.dataset.day;hour=null;draw();show('#tu-times')}});
     root.querySelectorAll('.tu-stop,.tu-chip').forEach(function(b){b.onclick=function(){var i=+b.dataset.i,at=picked.indexOf(i);if(at>-1)picked.splice(at,1);else picked.push(i);picks()}});picks();
+    root.querySelectorAll('.tu-time').forEach(function(b){b.onclick=function(){timing=timing===b.dataset.t?'':b.dataset.t;root.querySelectorAll('.tu-time').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.t===timing)})}});
     $('form').onsubmit=submit;
     load();
   }
@@ -247,7 +260,7 @@
     if(v('address').length<5)return bad('address','Please enter your location address.');
     if(!picked.length){err.textContent='Please choose at least one interest.';$('.tu-chip').focus();return}
     var d={date:day,hour:hour,name:v('name'),business:v('business'),address:v('address'),email:v('email'),phone:v('phone'),guests:+v('guests'),hp_website:v('hp_website'),
-      interests:names()};
+      interests:names(),timeline:timing};
     btn.disabled=true;btn.textContent='Booking\u2026';
     call(d).then(function(j){
       if(j.ok)return done(d,j);
@@ -268,7 +281,7 @@
       var c=function(s){return s.replace(/,/g,'\\,')};
       var t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Taylor Upstate//Shows//EN','BEGIN:VEVENT','UID:'+Date.now()+'@taylor-upstate.com','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),'DTSTART:'+z(d.hour),'DTEND:'+z(d.hour+1),'SUMMARY:'+c(title),'LOCATION:'+c(loc),'END:VEVENT','END:VCALENDAR',''].join('\r\n');
       var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='taylor-upstate-show.ics';document.body.appendChild(a);a.click();a.remove()};
-    $('#tu-again').onclick=function(){day=hour=null;picked=[];spots=j.spots||null;bookView();root.scrollIntoView()};
+    $('#tu-again').onclick=function(){day=hour=null;picked=[];timing='';spots=j.spots||null;bookView();root.scrollIntoView()};
     root.scrollIntoView({block:'start'});$('.tu-done').focus({preventScroll:true});
   }
 

@@ -98,9 +98,11 @@ function calendarFile(b, id) {
     'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
 }
 
+const LOGO = 'https://images.squarespace-cdn.com/content/v1/58aba5366a496335867b2e11/081cef9b-b31b-44a8-bd70-f985cbd4643f/Taylor+Upstate+Logo+Large.png?format=500w';
 const emailShell = (title, inner) => `<!DOCTYPE html><html lang="en"><body style="margin:0;background:#F4F6F8;font-family:Helvetica,Arial,sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px;"><tr><td align="center">
 <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#fff;border-radius:6px;overflow:hidden;">
+<tr><td align="center" style="background:#ffffff;padding:20px 28px 16px;"><img src="${LOGO}" width="130" alt="Taylor Upstate" style="display:block;width:130px;height:auto;border:0;"></td></tr>
 <tr><td style="background:#0B1829;padding:20px 28px;color:#fff;font-size:18px;font-weight:bold;">${title}</td></tr>
 <tr><td style="padding:24px 28px;color:#0B1829;font-size:15px;line-height:1.6;">${inner}</td></tr>
 </table></td></tr></table></body></html>`;

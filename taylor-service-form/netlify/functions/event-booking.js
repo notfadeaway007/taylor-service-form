@@ -62,16 +62,18 @@ async function activeBookings() {
   const rows = [];
   let offset = '';
   do {
-    const q = new URLSearchParams({ pageSize: '100', filterByFormula: "AND({Status}!='Cancelled',{Slot Key}!='')" });
+    const q = new URLSearchParams({ pageSize: '100', filterByFormula: "AND({Status}!='Cancelled',{Show Date}!='',{Time Slot}!='')" });
     if (offset) q.set('offset', offset);
     const page = await airtable('?' + q);
     rows.push(...page.records);
     offset = page.offset || '';
   } while (offset);
   return rows
-    .filter(r => SHOWS[String(r.fields['Slot Key']).slice(0, 10)])
+    .filter(r => SHOWS[r.fields['Show Date']])
     .sort((a, b) => (a.fields['Booking No'] || 0) - (b.fields['Booking No'] || 0));
 }
+// The date and time shown in Airtable decide which hour a booking fills, so rows added or moved there by hand count too
+const keyOf = r => { const h = HOURS.find(h => hourLabel(h) === r.fields['Time Slot']); return h === undefined ? '' : slotKey(r.fields['Show Date'], h); };
 const seats = r => Number(r.fields['Guests']) || 1;
 
 function openSpots(rows) {
@@ -79,7 +81,7 @@ function openSpots(rows) {
   for (const date of Object.keys(SHOWS)) for (const h of HOURS)
     spots[slotKey(date, h)] = startUTC(date, h) > Date.now() ? CAPACITY : 0;
   for (const r of rows) {
-    const k = r.fields['Slot Key'];
+    const k = keyOf(r);
     if (k in spots) spots[k] = Math.max(0, spots[k] - seats(r));
   }
   return spots;
@@ -186,7 +188,7 @@ async function book(d) {
 
   const key    = slotKey(b.date, b.hour);
   const before = await activeBookings();
-  if (before.some(r => r.fields['Slot Key'] === key && String(r.fields['Email'] || '').toLowerCase() === b.email))
+  if (before.some(r => keyOf(r) === key && String(r.fields['Email'] || '').toLowerCase() === b.email))
     return reply(409, { error: `That email already has this time booked. To change it, call ${PHONE}.` });
   const spots = openSpots(before);
   if (spots[key] < b.guests) return reply(409, { full: true, spots, error: fullMessage(spots[key]) });
@@ -203,7 +205,7 @@ async function book(d) {
   // whoever came second is released and told the hour is full.
   const after = await activeBookings();
   let used = 0, fits = true;
-  for (const r of after.filter(r => r.fields['Slot Key'] === key)) {
+  for (const r of after.filter(r => keyOf(r) === key)) {
     used += seats(r);
     if (r.id === saved.id) { fits = used <= CAPACITY; break; }
   }
